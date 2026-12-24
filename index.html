@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg"><title>Trader Skill</title>
+<style>
+:root{--bg:#0b1220;--panel:#141f31;--muted:#9aabc2;--line:#26364d;--accent:#36c99a;--white:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#152a40,#101827);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:25px}header p{margin:7px 0 0;color:var(--muted);font-size:13px}
+main{padding:16px;max-width:760px;margin:auto}.notice{background:#302817;border:1px solid #66512b;color:#f3d89b;padding:12px;border-radius:12px;font-size:12px;line-height:1.7;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tile{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;min-height:104px;text-align:right;color:var(--white);cursor:pointer}
+.tile b{display:block;font-size:15px;margin:7px 0}.tile small{color:var(--muted);font-size:11px}.ico{font-size:23px}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-top:16px}.panel.active{display:block}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b1423;color:white;font-size:16px}
+button.action{background:var(--accent);border:0;border-radius:10px;padding:12px 16px;font-weight:700;color:#06251c;margin-top:13px;width:100%;font-size:15px}
+.result{margin-top:12px;padding:12px;background:#0b1423;border-radius:10px;line-height:1.8}
+ul{padding-right:20px;color:#d7e0eb;line-height:1.9}.muted{color:var(--muted);font-size:12px}
+footer{text-align:center;color:var(--muted);padding:22px;font-size:11px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head>
+<body>
+<header><h1>📈 Trader Skill</h1><p>مركز أدوات التحليل والاستثمار — نسخة تجريبية للهاتف</p></header>
+<main>
+<div class="notice">هذه نسخة أولية للواجهة والأدوات الحسابية. الأسعار والأخبار الحية والتحليلات الآلية غير متصلة بعد بمزود بيانات أو خدمة ذكاء اصطناعي. لا تعتمد عليها لاتخاذ قرار استثماري.</div>
+<div class="grid" id="tiles"></div>
+<section class="panel active" id="welcome"><b>مرحباً بك</b><p>اختر أداة من الأعلى لفتحها. يمكن تثبيت الموقع كتطبيق بعد نشره على رابط HTTPS.</p></section>
+<section class="panel" id="risk"><b>حاسبة مخاطر الصفقة</b>
+<label>حجم رأس المال</label><input id="capital" type="number" min="0" placeholder="مثلاً 1000">
+<label>نسبة المخاطرة %</label><input id="riskpct" type="number" min="0" max="100" step=".1" value="1">
+<label>سعر الدخول</label><input id="entry" type="number" min="0" step=".01">
+<label>سعر وقف الخسارة</label><input id="stop" type="number" min="0" step=".01">
+<button class="action" onclick="calcRisk()">احسب حجم المخاطرة</button><div class="result" id="riskout">أدخل القيم ثم اضغط احسب.</div></section>
+<section class="panel" id="budget"><b>توزيع الميزانية</b>
+<label>المبلغ المتاح</label><input id="budgetval" type="number" min="0" placeholder="مثلاً 5000">
+<button class="action" onclick="calcBudget()">اقترح توزيعاً إرشادياً</button><div class="result" id="budgetout">التوزيع توضيحي وليس توصية استثمارية.</div></section>
+<section class="panel" id="about"><b>حول النسخة</b><p>تتضمن الواجهة أقساماً تمهيدية للمهارات التالية:</p><ul id="aboutlist"></ul><p class="muted">لتحويلها إلى منتج كامل نحتاج ربط مصادر بيانات موثوقة ومفاتيح API وخادم آمن، ثم نشرها عبر HTTPS.</p></section>
+</main><footer>Trader Skill • نسخة تجريبية غير رسمية</footer>
+<script>
+const modules=[
+["📊","تحليل الأسهم","تحليل الشركات والمؤشرات","stocks"],
+["🧭","تحليل المستثمرين","متابعة أساليب المستثمرين","investors"],
+["📰","الأخبار والأسواق","متابعة الأخبار الاقتصادية","news"],
+["💼","المحافظ","نظرة عامة على المحافظ","portfolio"],
+["🛡️","إدارة المخاطر","حساب حجم المخاطرة","risk"],
+["💰","الميزانية","توزيع الميزانية","budget"],
+["🏛️","تداولات الكونغرس","متابعة الإفصاحات العامة","congress"],
+["📉","تحليل الأداء","مقارنة الأداء والعوائد","performance"],
+["🌐","الاقتصاد الكلي","المؤشرات الاقتصادية","macro"],
+["🧾","الضرائب","تنظيم بيانات الضرائب","tax"],
+["🔔","التنبيهات","تنبيهات الأسعار والأخبار","alerts"]
+];
+const tiles=document.getElementById("tiles");
+modules.forEach(m=>{let b=document.createElement("button");b.className="tile";b.innerHTML=`<span class="ico">${m[0]}</span><b>${m[1]}</b><small>${m[2]}</small>`;b.onclick=()=>openModule(m[3],m[1]);tiles.appendChild(b)});
+document.getElementById("aboutlist").innerHTML=modules.map(m=>`<li>${m[1]}</li>`).join("");
+function openModule(id,title){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));let p=document.getElementById(id);if(p){p.classList.add("active")}else{let w=document.getElementById("welcome");w.innerHTML=`<b>${title}</b><p>هذا القسم جاهز كواجهة أولية، لكنه يحتاج ربط مصدر بيانات أو خدمة مناسبة لتفعيل التحليلات الحية.</p><p class="muted">لم يتم تفعيل بيانات السوق في هذه النسخة.</p>`;w.classList.add("active")}}
+function calcRisk(){let c=+capital.value,r=+riskpct.value,e=+entry.value,s=+stop.value;if(!(c>0&&r>0&&r<=100&&e>0&&s>0&&e!==s)){riskout.textContent="تحقق من إدخال قيم صحيحة.";return}let amount=c*r/100,units=amount/Math.abs(e-s);riskout.innerHTML=`المبلغ المعرض للخطر: <b>${amount.toFixed(2)}</b><br>الكمية الحسابية التقريبية: <b>${units.toFixed(4)}</b><br><span class="muted">لا تشمل الرسوم أو الانزلاق السعري.</span>`}
+function calcBudget(){let v=+budgetval.value;if(!(v>0)){budgetout.textContent="أدخل مبلغاً صحيحاً.";return}budgetout.innerHTML=`احتياطي نقدي (40%): <b>${(v*.4).toFixed(2)}</b><br>استثمار متنوع (40%): <b>${(v*.4).toFixed(2)}</b><br>تعلم/بحث (10%): <b>${(v*.1).toFixed(2)}</b><br>مرونة (10%): <b>${(v*.1).toFixed(2)}</b><br><span class="muted">مثال حسابي عام وليس توصية مالية.</span>`}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script></body></html>
