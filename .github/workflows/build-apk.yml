@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -17,22 +18,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Bubblewrap
-        run: npm install -g @bubblewrap/cli
-
-      - name: Build APK
+      - name: Prepare website
         run: |
-          mkdir -p output
-          echo "Project files ready"
-          zip -r output/project.zip . -x ".git/*"
+          mkdir www
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='www/' --exclude='android/' --exclude='node_modules/' --exclude='README.md' ./ www/
 
-      - name: Save build files
+      - name: Build Android app
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/android
+          npm install -D @capacitor/cli
+          npx cap init "مهارة التاجر" com.traderskill.app --web-dir=www
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: android-project
-          path: output/project.zip
+          name: Trader-Skill-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
